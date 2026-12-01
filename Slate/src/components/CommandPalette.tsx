@@ -19,7 +19,9 @@ import { useTasksStore } from '../store/tasksStore';
 import { useListsStore } from '../store/listsStore';
 import { useNotesStore } from '../store/notesStore';
 import { useAuthStore } from '../store/authStore';
-import { hapticLight, hapticMedium } from '../utils/haptics';
+import { useToast } from './Toast';
+import { parseQuickAddInput } from '../utils/quickAddParser';
+import { hapticLight, hapticMedium, hapticSuccess } from '../utils/haptics';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -30,7 +32,7 @@ interface CommandPaletteProps {
 interface CommandItem {
   id: string;
   title: string;
-  category: 'Navigation' | 'Actions' | 'Items';
+  category: 'Quick Add' | 'Navigation' | 'Actions' | 'Items';
   subtitle?: string;
   icon: React.ComponentType<{ size: number; className?: string }>;
   action: () => void;
@@ -46,11 +48,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { theme, toggleTheme } = useAuthStore();
-  const { events, setShowCreateEventModal } = useCalendarStore();
-  const { tasks } = useTasksStore();
-  const { items: listItems } = useListsStore();
+  const { user, theme, toggleTheme } = useAuthStore();
+  const { events, addEvent, setShowCreateEventModal } = useCalendarStore();
+  const { tasks, addTask } = useTasksStore();
+  const { items: listItems, addItem: addGroceryItem } = useListsStore();
   const { notes } = useNotesStore();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
@@ -258,7 +261,62 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     c.title.toLowerCase().includes(q) || (c.subtitle && c.subtitle.toLowerCase().includes(q))
   );
 
+  // Natural Language Quick-Add item
+  const quickAddCommands: CommandItem[] = [];
+  const parsedQuickAdd = parseQuickAddInput(query);
+  if (parsedQuickAdd) {
+    const icon =
+      parsedQuickAdd.kind === 'event'
+        ? Calendar
+        : parsedQuickAdd.kind === 'grocery'
+        ? ShoppingCart
+        : CheckSquare;
+
+    quickAddCommands.push({
+      id: `quick-add-${parsedQuickAdd.kind}`,
+      title: parsedQuickAdd.title,
+      category: 'Quick Add',
+      subtitle: parsedQuickAdd.subtitle,
+      badge: `Quick ${parsedQuickAdd.kind === 'event' ? 'Event' : parsedQuickAdd.kind === 'grocery' ? 'Grocery' : 'Task'}`,
+      icon,
+      action: async () => {
+        hapticSuccess();
+        if (parsedQuickAdd.kind === 'grocery') {
+          await addGroceryItem(parsedQuickAdd.title, parsedQuickAdd.groceryCategory || 'Other');
+          showToast(`Added "${parsedQuickAdd.title}" to Grocery List`, 'success');
+          setCurrentTab('lists');
+        } else if (parsedQuickAdd.kind === 'task') {
+          await addTask({
+            title: parsedQuickAdd.title,
+            dueDate: parsedQuickAdd.dueDate,
+            priority: 'medium',
+            assignee: 'both',
+            tags: []
+          });
+          showToast(`Created task "${parsedQuickAdd.title}"`, 'success');
+          setCurrentTab('tasks');
+        } else if (parsedQuickAdd.kind === 'event' && parsedQuickAdd.startDate) {
+          const start = parsedQuickAdd.startDate;
+          const end = new Date(start.getTime() + (parsedQuickAdd.duration || 60) * 60 * 1000);
+          await addEvent({
+            title: parsedQuickAdd.title,
+            start: start.toISOString(),
+            end: end.toISOString(),
+            allDay: false,
+            color: user?.avatarColor || '#3b82f6',
+            assignee: 'both',
+            duration: parsedQuickAdd.duration || 60
+          });
+          showToast(`Scheduled "${parsedQuickAdd.title}"`, 'success');
+          setCurrentTab('calendar');
+        }
+        onClose();
+      }
+    });
+  }
+
   const allItems: CommandItem[] = [
+    ...quickAddCommands,
     ...filteredActions,
     ...matchingItems,
     ...filteredNav
@@ -310,7 +368,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Type a command or search anything..."
+            placeholder="Try 'Dentist Friday at 2pm', 'Buy milk', or search..."
             className="flex-1 bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
           />
           {query ? (

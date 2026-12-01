@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useListsStore } from '../store/listsStore';
 import type { GroceryItem } from '../store/listsStore';
-import { Plus, Trash2, CheckCircle2, Circle, ShoppingCart, Camera, X } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Circle, ShoppingCart, Camera, X, UtensilsCrossed } from 'lucide-react';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { useToast } from '../components/Toast';
+import { MealPlanner } from '../components/Lists/MealPlanner';
 import { compressImage } from '../utils/imageCompressor';
 import { hapticSuccess, hapticLight, hapticMedium } from '../utils/haptics';
 
@@ -23,6 +24,7 @@ const CATEGORIES = [
 export const ListsView: React.FC = () => {
   const { items, loading, addItem, toggleItemComplete, deleteItem, clearCompleted, uploadItemPhoto } = useListsStore();
   const { showToast } = useToast();
+  const [activeSubTab, setActiveSubTab] = useState<'groceries' | 'meals'>('groceries');
   const [itemName, setItemName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Produce');
   const [createPhoto, setCreatePhoto] = useState<File | null>(null);
@@ -97,7 +99,46 @@ export const ListsView: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      
+      {/* Sub-navigation: Groceries vs Weekly Meal Plan */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-brand-900 border border-slate-200 dark:border-brand-800 shadow-2xs">
+          <button
+            type="button"
+            onClick={() => {
+              hapticLight();
+              setActiveSubTab('groceries');
+            }}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              activeSubTab === 'groceries'
+                ? 'bg-white dark:bg-brand-850 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            <ShoppingCart size={14} />
+            Groceries ({activeItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              hapticLight();
+              setActiveSubTab('meals');
+            }}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              activeSubTab === 'meals'
+                ? 'bg-white dark:bg-brand-850 text-amber-600 dark:text-amber-400 shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+            }`}
+          >
+            <UtensilsCrossed size={14} />
+            Meal Plan
+          </button>
+        </div>
+      </div>
+
+      {activeSubTab === 'meals' ? (
+        <MealPlanner />
+      ) : (
+      <>
       {/* Quick Add Form */}
       <div className="bg-white dark:bg-brand-900 border border-slate-300 dark:border-slate-800 rounded-3xl p-6 shadow-sm animate-in fade-in duration-200">
         <div className="flex items-center gap-2 mb-4">
@@ -354,6 +395,8 @@ export const ListsView: React.FC = () => {
           )}
 
         </div>
+      )}
+      </>
       )}
 
       {/* Lightbox Modal */}

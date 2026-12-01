@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { CommandPalette } from '../CommandPalette';
 import { FloatingActionButton } from '../FloatingActionButton';
+import { ToastProvider } from '../Toast';
 
 describe('Premium Components Test Suite', () => {
   it('renders CommandPalette when open', () => {
@@ -9,14 +10,16 @@ describe('Premium Components Test Suite', () => {
     const handleSetTab = vi.fn();
 
     render(
-      <CommandPalette 
-        isOpen={true} 
-        onClose={handleClose} 
-        setCurrentTab={handleSetTab} 
-      />
+      <ToastProvider>
+        <CommandPalette 
+          isOpen={true} 
+          onClose={handleClose} 
+          setCurrentTab={handleSetTab} 
+        />
+      </ToastProvider>
     );
 
-    expect(screen.getByPlaceholderText(/type a command or search anything/i)).toBeDefined();
+    expect(screen.getByPlaceholderText(/Dentist Friday at 2pm/i)).toBeDefined();
     expect(screen.getByText('Slate Spotlight')).toBeDefined();
   });
 
@@ -24,15 +27,17 @@ describe('Premium Components Test Suite', () => {
     const handleClose = vi.fn();
     const handleSetTab = vi.fn();
 
-    const { container } = render(
-      <CommandPalette 
-        isOpen={false} 
-        onClose={handleClose} 
-        setCurrentTab={handleSetTab} 
-      />
+    render(
+      <ToastProvider>
+        <CommandPalette 
+          isOpen={false} 
+          onClose={handleClose} 
+          setCurrentTab={handleSetTab} 
+        />
+      </ToastProvider>
     );
 
-    expect(container.innerHTML).toBe('');
+    expect(screen.queryByText('Slate Spotlight')).toBeNull();
   });
 
   it('renders FloatingActionButton without crashing', () => {

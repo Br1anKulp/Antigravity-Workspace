@@ -7,6 +7,7 @@ import { useNotificationStore } from './store/notificationStore';
 import { useChatStore } from './store/chatStore';
 import { useListsStore } from './store/listsStore';
 import { useMilestonesStore } from './store/milestonesStore';
+import { useMealPlanStore } from './store/mealPlanStore';
 import { startEventReminderScheduler } from './utils/notificationScheduler';
 
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -42,6 +43,7 @@ function App() {
   const subscribeMessages = useChatStore((s) => s.subscribeMessages);
   const subscribeLists = useListsStore((s) => s.subscribeItems);
   const subscribeMilestones = useMilestonesStore((s) => s.subscribeMilestones);
+  const subscribeMealPlans = useMealPlanStore((s) => s.subscribeMealPlans);
 
   const [currentTab, setCurrentTab] = useState<string>(() => {
     const saved = localStorage.getItem('slate_active_tab');
@@ -121,6 +123,7 @@ function App() {
     const unsubMessages = subscribeMessages();
     const unsubLists = subscribeLists();
     const unsubMilestones = subscribeMilestones();
+    const unsubMealPlans = subscribeMealPlans();
 
     // Start proactive event reminder scheduler (expands recurring events for the next hour)
     const stopReminderScheduler = startEventReminderScheduler(
@@ -144,9 +147,10 @@ function App() {
       unsubMessages();
       unsubLists();
       unsubMilestones();
+      unsubMealPlans();
       stopReminderScheduler();
     };
-  }, [uid, updateProfile, subscribeNotifications, subscribeEvents, subscribeTasks, subscribeNotes, subscribeMessages, subscribeLists, subscribeMilestones]);
+  }, [uid, updateProfile, subscribeNotifications, subscribeEvents, subscribeTasks, subscribeNotes, subscribeMessages, subscribeLists, subscribeMilestones, subscribeMealPlans]);
 
   if (authLoading) {
     return (
