@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 interface ModalInstance {
   id: string;
@@ -113,11 +113,14 @@ export function unregisterModal(id: string) {
  */
 export function useModalBackHandler(isOpen: boolean, onClose: () => void, modalId = 'modal') {
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const idRef = useRef(`${modalId}-${Math.random().toString(36).slice(2, 7)}`);
+  const reactId = useId();
+  const id = `${modalId}-${reactId}`;
 
   useEffect(() => {
-    const id = idRef.current;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
     if (isOpen) {
       registerModal(id, () => {
         onCloseRef.current();
@@ -129,5 +132,5 @@ export function useModalBackHandler(isOpen: boolean, onClose: () => void, modalI
     return () => {
       unregisterModal(id);
     };
-  }, [isOpen]);
+  }, [isOpen, id]);
 }

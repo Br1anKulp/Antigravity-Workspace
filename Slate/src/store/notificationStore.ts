@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { doc, getDoc } from 'firebase/firestore';
+import { getToken } from 'firebase/messaging';
+import { db, messaging } from '../firebase/config';
 import { dbService } from '../firebase/db';
 
 export interface NotificationItem {
@@ -148,10 +151,8 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     }
 
     try {
-      const { messaging } = await import('../firebase/config');
       if (!messaging) return;
 
-      const { getToken } = await import('firebase/messaging');
       const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
       if (!vapidKey) {
         console.warn('VITE_FIREBASE_VAPID_KEY is not defined in environment variables.');
@@ -167,8 +168,6 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       });
 
       if (currentToken) {
-        const { doc, getDoc } = await import('firebase/firestore');
-        const { db } = await import('../firebase/config');
         if (db) {
           const userDocRef = doc(db, 'users', uid);
           const userDoc = await getDoc(userDocRef);

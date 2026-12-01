@@ -289,10 +289,7 @@ export const SettingsView: React.FC = () => {
                 { key: 'dueDateReminder', label: 'Task due date approaching 📅' },
                 { key: 'taskCompleted', label: 'Partner completed a task 🎉' },
                 { key: 'listUpdated', label: 'Grocery list updates 🛒' },
-                { key: 'chatMessage', label: 'New chat message 💬' },
-                { key: 'cardAssigned', label: 'Card assigned to you' },
-                { key: 'cardMoved', label: 'Card moved columns' },
-                { key: 'commentAdded', label: 'Comment posted' }
+                { key: 'chatMessage', label: 'New chat message 💬' }
               ].map(pref => (
                 <label key={pref.key} className="flex items-center justify-between cursor-pointer text-xs font-semibold py-1">
                   <span>{pref.label}</span>

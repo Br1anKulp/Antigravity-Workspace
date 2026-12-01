@@ -2,8 +2,33 @@ import type { CalendarEvent } from '../store/calendarStore';
 import { useNotificationStore } from '../store/notificationStore';
 import { useAuthStore } from '../store/authStore';
 
-// In-memory set of event IDs that have already received an upcoming reminder during this session
-const alertedEventKeys = new Set<string>();
+const STORAGE_KEY = 'slate_alerted_event_keys';
+
+// Load persisted alerted keys for today so page reloads don't re-fire the same reminder
+const loadAlertedKeys = (): Set<string> => {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as string[];
+    const todayPrefix = new Date().toISOString().slice(0, 10);
+    // Prune keys from previous days
+    return new Set(parsed.filter(k => k.endsWith(todayPrefix)));
+  } catch {
+    return new Set();
+  }
+};
+
+const saveAlertedKeys = (keys: Set<string>) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(keys)));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
+const alertedEventKeys = loadAlertedKeys();
 
 /**
  * Check upcoming calendar events and dispatch proactive reminders for events
@@ -37,8 +62,9 @@ export function checkUpcomingEventReminders(
         continue;
       }
 
-      // Mark as alerted
+      // Mark as alerted and persist
       alertedEventKeys.add(todayKey);
+      saveAlertedKeys(alertedEventKeys);
 
       // Format reminder message
       const timeStr = startTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

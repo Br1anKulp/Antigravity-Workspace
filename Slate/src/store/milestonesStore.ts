@@ -56,7 +56,7 @@ export const calculateCountdown = (targetDateStr: string, fromDate = new Date())
     months = Math.max(0, months - 1);
   }
 
-  let formattedSummary = '';
+  let formattedSummary: string;
   if (isToday) {
     formattedSummary = 'Today! 🎉';
   } else if (isPast) {

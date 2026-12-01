@@ -162,7 +162,7 @@ export const MilestonesModal: React.FC<MilestonesModalProps> = ({ isOpen, onClos
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as any)}
+                    onChange={(e) => setCategory(e.target.value as MilestoneItem['category'])}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-brand-950 border border-slate-200 dark:border-brand-800 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none"
                   >
                     <option value="goal">Goal</option>

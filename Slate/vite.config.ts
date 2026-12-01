@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Slate Workspace',
         short_name: 'Slate',
-        description: 'Private workspace for couples. Calendar, Tasks, Notes, and Kanban.',
+        description: 'Private workspace for couples. Calendar, Tasks, Lists, Notes, and Milestones.',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',

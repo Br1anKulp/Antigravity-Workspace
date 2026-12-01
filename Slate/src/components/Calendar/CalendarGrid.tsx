@@ -56,19 +56,19 @@ const CalendarGridComponent = ({
     return () => clearInterval(timer);
   }, []);
 
-  const handleMouseEnter = (event: CalendarEvent, target: HTMLElement) => {
+  const handleMouseEnter = React.useCallback((event: CalendarEvent, target: HTMLElement) => {
     if (window.innerWidth < 768) return;
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => {
       const rect = target.getBoundingClientRect();
       setHoveredEvent({ event, rect });
     }, 200);
-  };
+  }, []);
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = React.useCallback(() => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     setHoveredEvent(null);
-  };
+  }, []);
 
   const getEventColors = (baseColor: string) => {
     let hex = baseColor.replace('#', '');

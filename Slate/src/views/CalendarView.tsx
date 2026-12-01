@@ -48,10 +48,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ onNavigateTab }) => 
   const [partnerFilter, setPartnerFilter] = useState<'all' | 'brian' | 'chelsea'>('all');
 
   // Handle trigger from store to show create event modal
-  if (showCreateEventModal && !showAddModal) {
-    setShowAddModal(true);
-    setShowCreateEventModal(false);
-  }
+  useEffect(() => {
+    if (showCreateEventModal && !showAddModal) {
+      const timer = setTimeout(() => {
+        setShowAddModal(true);
+        setShowCreateEventModal(false);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [showCreateEventModal, showAddModal, setShowCreateEventModal]);
 
   // Helper functions
   const isEventPassed = React.useCallback((e: CalendarEvent) => {

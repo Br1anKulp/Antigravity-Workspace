@@ -50,7 +50,22 @@ export const TodayBriefing: React.FC<TodayBriefingProps> = ({
     setCollapsed(prev => !prev);
   };
 
-  const today = useMemo(() => new Date(), []);
+  const [today, setToday] = useState<Date>(() => new Date());
+
+  // Refresh current time periodically and when tab becomes visible so overnight sessions stay accurate
+  useEffect(() => {
+    const refreshTime = () => setToday(new Date());
+    const timer = setInterval(refreshTime, 60000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshTime();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   const todayStr = useMemo(() => format(today, 'yyyy-MM-dd'), [today]);
 
   // Determine greeting based on current hour
@@ -323,7 +338,14 @@ export const TodayBriefing: React.FC<TodayBriefingProps> = ({
                           {pinnedMilestone.title}
                         </h4>
                         <p className="text-[10px] font-semibold text-slate-400">
-                          March 1, 2029
+                          {(() => {
+                            try {
+                              const [y, m, d] = pinnedMilestone.targetDate.split('T')[0].split('-').map(Number);
+                              return format(new Date(y, (m || 1) - 1, d || 1), 'MMMM d, yyyy');
+                            } catch {
+                              return pinnedMilestone.targetDate;
+                            }
+                          })()}
                         </p>
                       </div>
                     </div>

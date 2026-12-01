@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useAuthStore } from './store/authStore';
 import { useCalendarStore } from './store/calendarStore';
 import { useTasksStore } from './store/tasksStore';
@@ -12,13 +12,13 @@ import { startEventReminderScheduler } from './utils/notificationScheduler';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppLayout } from './layouts/AppLayout';
 import { LoginView } from './views/LoginView';
-
 import { CalendarView } from './views/CalendarView';
-import { TasksView } from './views/TasksView';
-import { NotesView } from './views/NotesView';
-import { ChatView } from './views/ChatView';
-import { SettingsView } from './views/SettingsView';
-import { ListsView } from './views/ListsView';
+
+const TasksView = lazy(() => import('./views/TasksView').then(m => ({ default: m.TasksView })));
+const NotesView = lazy(() => import('./views/NotesView').then(m => ({ default: m.NotesView })));
+const ChatView = lazy(() => import('./views/ChatView').then(m => ({ default: m.ChatView })));
+const SettingsView = lazy(() => import('./views/SettingsView').then(m => ({ default: m.SettingsView })));
+const ListsView = lazy(() => import('./views/ListsView').then(m => ({ default: m.ListsView })));
 
 function App() {
   const user = useAuthStore((s) => s.user);
@@ -122,11 +122,15 @@ function App() {
     const unsubLists = subscribeLists();
     const unsubMilestones = subscribeMilestones();
 
-    // Start proactive event reminder scheduler
+    // Start proactive event reminder scheduler (expands recurring events for the next hour)
     const stopReminderScheduler = startEventReminderScheduler(
-      () => useCalendarStore.getState().events,
+      () => {
+        const now = new Date();
+        const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+        return useCalendarStore.getState().getExpandedEvents(now, oneHourLater);
+      },
       () => uid,
-      () => user?.notificationPreferences
+      () => useAuthStore.getState().user?.notificationPreferences
     );
 
     return () => {
@@ -165,31 +169,39 @@ function App() {
             <CalendarView onNavigateTab={setCurrentTab} />
           </ErrorBoundary>
         )}
-        {currentTab === 'tasks' && (
-          <ErrorBoundary fallbackTitle="Tasks checklist failed to load">
-            <TasksView />
-          </ErrorBoundary>
-        )}
-        {currentTab === 'lists' && (
-          <ErrorBoundary fallbackTitle="Shared lists failed to load">
-            <ListsView />
-          </ErrorBoundary>
-        )}
-        {currentTab === 'notes' && (
-          <ErrorBoundary fallbackTitle="Shared notes failed to load">
-            <NotesView />
-          </ErrorBoundary>
-        )}
-        {currentTab === 'chat' && (
-          <ErrorBoundary fallbackTitle="Shared chat failed to load">
-            <ChatView />
-          </ErrorBoundary>
-        )}
-        {currentTab === 'settings' && (
-          <ErrorBoundary fallbackTitle="Settings failed to load">
-            <SettingsView />
-          </ErrorBoundary>
-        )}
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-20">
+              <div className="w-7 h-7 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          }
+        >
+          {currentTab === 'tasks' && (
+            <ErrorBoundary fallbackTitle="Tasks checklist failed to load">
+              <TasksView />
+            </ErrorBoundary>
+          )}
+          {currentTab === 'lists' && (
+            <ErrorBoundary fallbackTitle="Shared lists failed to load">
+              <ListsView />
+            </ErrorBoundary>
+          )}
+          {currentTab === 'notes' && (
+            <ErrorBoundary fallbackTitle="Shared notes failed to load">
+              <NotesView />
+            </ErrorBoundary>
+          )}
+          {currentTab === 'chat' && (
+            <ErrorBoundary fallbackTitle="Shared chat failed to load">
+              <ChatView />
+            </ErrorBoundary>
+          )}
+          {currentTab === 'settings' && (
+            <ErrorBoundary fallbackTitle="Settings failed to load">
+              <SettingsView />
+            </ErrorBoundary>
+          )}
+        </Suspense>
       </AppLayout>
 
       {/* Global Notes Undo Delete Toast */}

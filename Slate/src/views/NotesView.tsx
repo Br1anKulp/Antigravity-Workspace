@@ -127,12 +127,6 @@ export const NotesView: React.FC = () => {
     setEditorMode('edit');
   };
 
-  useEffect(() => {
-    const handleOpenAddNote = () => handleCreateNote();
-    window.addEventListener('slate-open-add-note', handleOpenAddNote);
-    return () => window.removeEventListener('slate-open-add-note', handleOpenAddNote);
-  }, [activeTab, user]);
-
   // Trigger debounced autosave
   const triggerAutoSave = (updatedFields: Partial<NoteItem>) => {
     if (!selectedNoteId) return;
@@ -246,6 +240,17 @@ export const NotesView: React.FC = () => {
       });
     }
   };
+
+  const handleCreateNoteRef = useRef(handleCreateNote);
+  useEffect(() => {
+    handleCreateNoteRef.current = handleCreateNote;
+  });
+
+  useEffect(() => {
+    const handleOpenAddNote = () => handleCreateNoteRef.current();
+    window.addEventListener('slate-open-add-note', handleOpenAddNote);
+    return () => window.removeEventListener('slate-open-add-note', handleOpenAddNote);
+  }, []);
 
   const handleDeleteNote = async () => {
     if (selectedNoteId) {
