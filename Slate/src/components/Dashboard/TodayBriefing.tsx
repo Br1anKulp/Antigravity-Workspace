@@ -130,21 +130,21 @@ export const TodayBriefing: React.FC<TodayBriefingProps> = ({
 
   return (
     <>
-      <div className="w-full bg-gradient-to-r from-indigo-50/70 via-purple-50/40 to-slate-50/70 dark:from-brand-900/80 dark:via-brand-900/50 dark:to-brand-950/80 rounded-3xl border border-indigo-100/80 dark:border-brand-800/80 p-3 sm:p-4 shadow-2xs backdrop-blur-xs transition-all duration-300">
+      <div className="w-full bg-white/85 dark:bg-brand-900/85 rounded-3xl border border-stone-200/80 dark:border-brand-800/90 p-4 sm:p-5 shadow-xs backdrop-blur-xl transition-all duration-300">
         
         {/* Header / Summary Ticker Row */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className={`p-1.5 rounded-xl bg-white dark:bg-brand-850 shadow-2xs shrink-0 ${greeting.color}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`p-2 rounded-2xl bg-brand-100/90 dark:bg-brand-850 border border-stone-200/60 dark:border-brand-800 shrink-0 ${greeting.color}`}>
               <greeting.icon size={18} />
             </div>
             
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-white truncate">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="font-editorial text-xl sm:text-2xl text-stone-900 dark:text-white leading-tight truncate">
                   {greeting.text}, {user?.name || 'Brian'}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-brand-800 text-slate-500 dark:text-slate-300 shadow-2xs">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
                   {format(today, 'EEEE, MMM d')}
                 </span>
               </div>
@@ -350,11 +350,11 @@ export const TodayBriefing: React.FC<TodayBriefingProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-baseline gap-2 mt-2">
-                      <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-baseline gap-2 mt-2 tabular-nums">
+                      <span className="text-3xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">
                         {countdown.days}
                       </span>
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
                         days left ({countdown.weeks} weeks)
                       </span>
                     </div>

@@ -153,9 +153,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
     const metaDark = document.getElementById('theme-color-dark');
     if (metaLight && metaDark) {
       if (theme === 'dark') {
-        metaDark.setAttribute('content', '#0a0d14');
+        metaDark.setAttribute('content', '#0e0e11');
       } else {
-        metaLight.setAttribute('content', '#ffffff');
+        metaLight.setAttribute('content', '#faf9f6');
       }
     }
   }, [theme]);
@@ -215,16 +215,16 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
   const sidebarNavItems = navItems.filter(item => item.id !== 'settings');
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 dark:bg-brand-950 text-slate-800 dark:text-slate-200">
+    <div className="min-h-screen flex flex-col md:flex-row bg-brand-50 dark:bg-brand-950 text-stone-900 dark:text-stone-100 transition-theme">
       
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-white dark:bg-brand-900 border-r border-slate-200 dark:border-brand-800 sticky top-0 h-screen">
-        <div className="p-6 border-b border-slate-200 dark:border-brand-800 flex items-center justify-between">
+      <aside className="hidden md:flex flex-col w-64 bg-white/80 dark:bg-brand-900/90 backdrop-blur-xl border-r border-stone-200/80 dark:border-brand-800 sticky top-0 h-screen">
+        <div className="px-6 py-5 border-b border-stone-200/70 dark:border-brand-800/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+            <div className="w-8 h-8 rounded-xl bg-stone-900 dark:bg-stone-100 flex items-center justify-center text-white dark:text-stone-950 font-editorial text-xl shadow-xs">
               S
             </div>
-            <span className="font-semibold text-xl tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+            <span className="font-editorial text-2xl tracking-tight text-stone-900 dark:text-white">
               Slate
             </span>
           </div>
@@ -335,26 +335,26 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
 
       {/* Main Content Area */}
       <div className="relative flex-1 flex flex-col min-w-0 pb-16 md:pb-0 overflow-hidden">
-        {/* Ambient lighting radial aura blurs */}
-        <div className="pointer-events-none absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 -right-40 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/5 rounded-full blur-3xl" />
+        {/* Ambient warm editorial lighting blurs */}
+        <div className="pointer-events-none absolute -top-40 -left-40 w-96 h-96 bg-amber-500/[0.06] dark:bg-amber-500/[0.04] rounded-full blur-3xl" />
+        <div className="pointer-events-none absolute top-1/2 -right-40 w-96 h-96 bg-emerald-500/[0.05] dark:bg-indigo-500/[0.04] rounded-full blur-3xl" />
         
         {/* Top Header */}
-        <header className="relative sticky top-0 z-40 shrink-0 min-h-[64px] bg-white/80 dark:bg-brand-900/80 backdrop-blur-md border-b border-slate-200 dark:border-brand-800 px-3 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+        <header className="relative sticky top-0 z-40 shrink-0 min-h-[64px] bg-glass border-b border-stone-200/70 dark:border-brand-800/80 px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 relative min-w-0 flex-1">
             {/* Universal Hamburger Menu button */}
             <button
               onClick={() => setShowFilterMenu(!showFilterMenu)}
-              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-brand-850 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors border border-slate-200/60 dark:border-brand-800/60 shadow-2xs shrink-0"
+              className="p-2 rounded-xl hover:bg-stone-200/60 dark:hover:bg-brand-850 text-stone-700 dark:text-stone-200 cursor-pointer transition-colors border border-stone-200/70 dark:border-brand-800/80 shrink-0"
               title="Calendar & Filter Options"
             >
               {showFilterMenu ? <X size={18} /> : <Menu size={18} />}
             </button>
 
             {/* Title & Month Selector when on Calendar tab */}
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className="text-base sm:text-xl font-bold tracking-tight capitalize truncate hidden sm:block">
-                {currentTab === 'kanban' ? 'projects' : currentTab}
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="font-editorial text-2xl sm:text-3xl tracking-tight capitalize truncate hidden sm:block text-stone-900 dark:text-white">
+                {currentTab}
               </h1>
 
               {currentTab === 'calendar' && (
@@ -696,8 +696,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
         )}
 
         {/* Layout Body */}
-        <main className="flex-1 overflow-y-auto p-4 pb-20 md:p-6 md:pb-6">
-          {children}
+        <main className="flex-1 overflow-y-auto p-3.5 pb-28 sm:p-5 md:p-7 md:pb-8">
+          <div key={currentTab} className="animate-slide-up">
+            {children}
+          </div>
         </main>
       </div>
 
@@ -714,8 +716,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
         setCurrentTab={setCurrentTab} 
       />
 
-      {/* Streamlined Mobile Bottom Navigation Bar (4 Primary + More) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-brand-900/95 border-t border-slate-300 dark:border-slate-800 flex items-center justify-around pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] z-30 backdrop-blur-lg font-medium shadow-lg">
+      {/* Floating Frosted-Glass Mobile Bottom Navigation Dock */}
+      <nav className="md:hidden fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-3 right-3 rounded-3xl bg-glass-floating flex items-center justify-around px-1.5 py-1.5 z-30 font-medium">
         {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -726,17 +728,17 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ currentTab, setCurrentTab,
                 hapticLight();
                 setCurrentTab(item.id);
               }}
-              className={`relative flex-1 flex flex-col items-center gap-0.5 py-1 px-1 rounded-xl transition-all duration-150 ${
+              className={`relative flex-1 flex flex-col items-center gap-0.5 py-1.5 px-1 rounded-2xl transition-all duration-200 cursor-pointer ${
                 isActive 
-                  ? 'text-indigo-650 dark:text-indigo-400 font-bold scale-105' 
-                  : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
+                  ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-950 font-bold shadow-xs' 
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
               }`}
             >
-              <Icon size={20} className={isActive ? 'stroke-[2.5]' : ''} />
+              <Icon size={19} className={isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'} />
               <span className="text-[10px] tracking-tight">{item.name}</span>
               {item.badge && (
-                <span className={`absolute top-0.5 right-1/4 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-xs ${
-                  item.badge.type === 'danger' ? 'bg-rose-500 animate-pulse' : 'bg-indigo-650 dark:bg-indigo-500'
+                <span className={`absolute top-1 right-2.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-xs ${
+                  item.badge.type === 'danger' ? 'bg-rose-500 animate-pulse' : 'bg-amber-600 dark:bg-amber-500'
                 }`}>
                   {item.badge.count}
                 </span>

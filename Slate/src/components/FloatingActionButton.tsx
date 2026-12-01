@@ -94,7 +94,7 @@ export const FloatingActionButton: React.FC<FloatingActionButtonProps> = ({
   };
 
   return (
-    <div className="sm:hidden fixed bottom-20 right-4 z-40 flex flex-col items-end">
+    <div className="sm:hidden fixed bottom-[calc(86px+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end">
       {/* Backdrop when speed dial is open */}
       {isOpen && (
         <div 

@@ -269,9 +269,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ onNavigateTab }) => 
           onNavigateTab={onNavigateTab}
         />
 
-        {/* Quick Partner Filter Bar (3.B) */}
+        {/* Quick Partner Filter Bar */}
         <div className="flex items-center justify-between gap-2 pb-0.5 sm:pb-1">
-          <div className="inline-flex p-0.5 sm:p-1 rounded-2xl bg-slate-100/90 dark:bg-brand-950/70 border border-slate-200/80 dark:border-brand-850 shadow-2xs backdrop-blur-xs">
+          <div className="inline-flex p-1 rounded-2xl bg-stone-200/60 dark:bg-brand-900/90 border border-stone-200/80 dark:border-brand-800 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setPartnerFilter('all')}
